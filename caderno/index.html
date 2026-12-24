@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Caderno de perguntas｜MemoFly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Indie+Flower&family=Patrick+Hand&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#3a3340; --sub:#8a8390; --pink:#e8749a; --bg:#f6f4f1; --card:#fff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:"M PLUS Rounded 1c", -apple-system, "Hiragino Sans", sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom)); }
+  .wrap { max-width:560px; margin:0 auto; padding:14px 14px 0; }
+  header { text-align:center; padding:10px 0 6px; }
+  .brand { font-weight:800; font-size:15px; letter-spacing:.5px; color:var(--sub); }
+  .brand b { color:var(--pink); }
+  h1 { font-size:20px; margin:6px 0 2px; font-weight:800; }
+  .lead { font-size:13px; color:var(--sub); margin:0 0 10px; line-height:1.55; }
+  .paper { position:relative; width:100%; border-radius:12px; overflow:hidden; box-shadow:0 6px 24px rgba(60,40,60,.14); background:#eee; }
+  .paper canvas { display:block; width:100%; height:auto; }
+  .pager { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 0; }
+  .pager button { font:inherit; font-weight:800; font-size:18px; width:44px; height:40px; border-radius:12px; border:1.5px solid #e6e1e8; background:#fff; color:#4a4350; }
+  .pager button:disabled { opacity:.35; }
+  .pager .pg { font-size:13px; font-weight:700; color:var(--sub); text-align:center; flex:1; }
+  .panel { background:var(--card); border-radius:16px; padding:14px; margin-top:14px; box-shadow:0 2px 10px rgba(60,40,60,.06); }
+  .panel h2 { font-size:15px; margin:0 0 10px; }
+  .who { font-size:13px; color:#4a4350; line-height:1.8; margin:0; }
+  .who b { color:var(--pink); }
+  .q { margin:0 0 12px; }
+  .q label { display:block; font-size:14px; font-weight:700; color:#4a4350; margin:0 0 4px; line-height:1.35; }
+  .q label small { display:block; font-weight:700; font-size:11px; color:var(--sub); margin-top:1px; }
+  .q .num { color:var(--pink); margin-right:4px; }
+  input[type=text] { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1.5px solid #e6e1e8; border-radius:12px; background:#faf8fb; color:var(--ink); outline:none; }
+  input[type=text]:focus { border-color:var(--pink); background:#fff; }
+  .opt { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+  .opt .lab { font-size:13px; font-weight:700; color:#4a4350; min-width:52px; }
+  .pen { width:30px; height:30px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px #e6e1e8; }
+  .pen.on { box-shadow:0 0 0 2.5px var(--ink); }
+  .fbtn { font-size:18px; padding:5px 12px; border-radius:999px; border:1.5px solid #e6e1e8; background:#faf8fb; color:#4a4350; }
+  .fbtn.on { border-color:var(--pink); background:#fff0f5; }
+  .actions { position:sticky; bottom:0; padding:12px 0 calc(8px + env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--bg) 75%, transparent); }
+  .big { width:100%; font:inherit; font-weight:800; font-size:17px; padding:15px; border:0; border-radius:16px; background:#2a2430; color:#fff; box-shadow:0 6px 18px rgba(40,30,50,.25); }
+  .big:disabled { opacity:.5; }
+  .small { display:block; width:100%; font:inherit; font-weight:700; font-size:14px; padding:12px; border:1.5px solid #e6e1e8; border-radius:14px; background:#fff; color:#4a4350; margin-top:8px; text-align:center; text-decoration:none; }
+  .hint { font-size:12px; color:var(--sub); text-align:center; margin:8px 0 0; line-height:1.5; }
+  .note { font-size:12px; color:#2f7a4a; background:#eaf6ee; border-radius:10px; padding:8px 10px; margin:10px 0 0; line-height:1.5; display:none; }
+  .result { display:none; }
+  .result img { width:100%; border-radius:10px; margin:0 0 10px; box-shadow:0 3px 12px rgba(60,40,60,.12); }
+  footer { text-align:center; font-size:12px; color:var(--sub); margin-top:26px; line-height:1.7; }
+  footer a { color:var(--pink); font-weight:700; text-decoration:none; }
+  .err { color:#c0392b; font-weight:700; text-align:center; padding:30px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Memo<b>Fly</b></div>
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+  </header>
+
+  <div class="paper"><canvas id="cv" width="1024" height="1536"></canvas></div>
+  <div class="pager"><button id="prev" aria-label="prev">‹</button><div class="pg" id="pg"></div><button id="next" aria-label="next">›</button></div>
+
+  <div class="panel" id="whoPanel"><h2 id="whoTitle"></h2><p class="who" id="who"></p></div>
+
+  <div class="panel" id="form"></div>
+
+  <div class="actions" id="actions">
+    <button class="big" id="pass"></button>
+    <p class="note" id="copied"></p>
+  </div>
+  <div class="more">
+    <button class="small" id="back"></button>
+    <button class="small" id="save"></button>
+    <p class="hint" id="hint"></p>
+  </div>
+
+  <div class="panel result" id="result">
+    <div id="imgs"></div>
+    <p class="hint" id="resultHint"></p>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(async function () {
+  // ---------- ことば ----------
+  const UI = {
+    pt: {
+      title: o => o ? `Caderno de perguntas de ${o}` : 'Caderno de perguntas',
+      lead: n => `Você é o número ${n}. Responda cada pergunta na sua linha e depois passe o caderno para a próxima pessoa.`,
+      leadEdit: n => `Você já respondeu como número ${n}. Pode corrigir suas respostas e passar de novo.`,
+      full: 'O caderno está cheio. Você ainda pode ver as páginas e salvar as imagens.',
+      whoTitle: 'Quem já respondeu', nobody: 'Ninguém ainda. Você é o primeiro!',
+      yourName: 'Seu nome (ou apelido)', pen: 'Caneta', font: 'Letra',
+      pass: 'Passar para a próxima pessoa', back: o => o ? `Devolver para ${o}` : 'Devolver para o dono',
+      save: 'Salvar as páginas (imagens)', hint: 'Nada é enviado para servidor nenhum. As respostas viajam dentro do próprio link.',
+      msgPass: o => `Responde o caderno de perguntas${o ? ' de ' + o : ''}? Depois passa para a próxima pessoa 💌`,
+      msgBack: o => `Terminamos o seu caderno de perguntas${o ? ', ' + o : ''}! 📒`,
+      copied: 'Link copiado! Cole no WhatsApp para mandar.',
+      done: 'Pronto! Segure uma imagem para salvar no celular.', page: (i, n) => `Página ${i} de ${n}`,
+      foot: 'Feito com MemoFly.<br>Crie o seu próprio caderno de perguntas →', app: 'App Store', broken: 'Este link está incompleto. Peça para a pessoa mandar de novo.',
+      need: 'Escreva pelo menos uma resposta.'
+    },
+    en: {
+      title: o => o ? `${o}'s question notebook` : 'Question notebook',
+      lead: n => `You're number ${n}. Answer each question on your line, then pass the notebook to the next person.`,
+      leadEdit: n => `You already answered as number ${n}. You can fix your answers and pass it again.`,
+      full: 'The notebook is full. You can still look at the pages and save the images.',
+      whoTitle: 'Already answered', nobody: 'Nobody yet. You are the first!',
+      yourName: 'Your name (or nickname)', pen: 'Pen', font: 'Writing',
+      pass: 'Pass to the next person', back: o => o ? `Give it back to ${o}` : 'Give it back to the owner',
+      save: 'Save the pages (images)', hint: 'Nothing goes to a server. The answers travel inside the link itself.',
+      msgPass: o => `Can you answer ${o ? o + "'s" : 'this'} question notebook? Then pass it on 💌`,
+      msgBack: o => `Your question notebook is done${o ? ', ' + o : ''}! 📒`,
+      copied: 'Link copied! Paste it in your chat app to send.',
+      done: 'Done! Press and hold an image to save it.', page: (i, n) => `Page ${i} of ${n}`,
+      foot: 'Made with MemoFly.<br>Start your own question notebook →', app: 'App Store', broken: 'This link is incomplete. Ask the sender to send it again.',
+      need: 'Write at least one answer.'
+    },
+    es: {
+      title: o => o ? `Cuaderno de preguntas de ${o}` : 'Cuaderno de preguntas',
+      lead: n => `Eres el número ${n}. Responde cada pregunta en tu línea y luego pasa el cuaderno a la siguiente persona.`,
+      leadEdit: n => `Ya respondiste como número ${n}. Puedes corregir tus respuestas y pasarlo otra vez.`,
+      full: 'El cuaderno está lleno. Aún puedes ver las páginas y guardar las imágenes.',
+      whoTitle: 'Ya respondieron', nobody: 'Nadie todavía. ¡Eres el primero!',
+      yourName: 'Tu nombre (o apodo)', pen: 'Bolígrafo', font: 'Letra',
+      pass: 'Pasar a la siguiente persona', back: o => o ? `Devolver a ${o}` : 'Devolver al dueño',
+      save: 'Guardar las páginas (imágenes)', hint: 'No se envía nada a ningún servidor. Las respuestas viajan dentro del enlace.',
+      msgPass: o => `¿Respondes el cuaderno de preguntas${o ? ' de ' + o : ''}? Luego pásalo 💌`,
+      msgBack: o => `¡Terminamos tu cuaderno de preguntas${o ? ', ' + o : ''}! 📒`,
+      copied: '¡Enlace copiado! Pégalo en tu chat para enviarlo.',
+      done: '¡Listo! Mantén pulsada una imagen para guardarla.', page: (i, n) => `Página ${i} de ${n}`,
+      foot: 'Hecho con MemoFly.<br>Crea tu propio cuaderno de preguntas →', app: 'App Store', broken: 'Este enlace está incompleto. Pide que te lo envíen otra vez.',
+      need: 'Escribe al menos una respuesta.'
+    },
+    ja: {
+      title: o => o ? `${o}の質問ノート` : '質問ノート',
+      lead: n => `あなたは${n}番です。どの質問も自分の番号の行に答えて、次の人に回してね。`,
+      leadEdit: n => `${n}番としてもう答えています。答えを直して、もう一度回せます。`,
+      full: 'ノートがいっぱいになりました。ページを見たり、画像で保存したりはできます。',
+      whoTitle: 'もう答えた人', nobody: 'まだだれも答えていません。あなたが最初！',
+      yourName: 'あなたの名前（ニックネーム）', pen: 'ペン', font: '文字',
+      pass: '次の人に回す', back: o => o ? `${o}に返す` : '持ち主に返す',
+      save: 'ページを画像で保存', hint: '答えはサーバーに送られません。リンクの中に入って一緒に回ります。',
+      msgPass: o => `${o ? o + 'の' : ''}質問ノートに答えてくれる？答えたら次の人に回してね 💌`,
+      msgBack: o => `${o ? o + 'の' : ''}質問ノート、みんな書き終わったよ！📒`,
+      copied: 'リンクをコピーしました。LINEなどに貼って送ってね。',
+      done: 'できました。画像を長押しすると保存できます。', page: (i, n) => `${n}ページ中 ${i}ページ目`,
+      foot: 'このノートは「MemoFly（メモフライ）」で作られました。<br>自分の質問ノートをつくる →', app: 'App Store', broken: 'このリンクは途中で切れています。送った人にもう一度送ってもらってね。',
+      need: '少なくとも1つ答えてね。'
+    },
+  };
+  const nav = (navigator.language || 'pt').slice(0, 2).toLowerCase();
+  const sq = new URLSearchParams(location.search);
+  const uiLang = UI[sq.get('ui')] ? sq.get('ui') : (UI[nav] ? nav : 'en');
+  const T = UI[uiLang];
+  const APP_URL = 'https://apps.apple.com/app/id6833872535';
+  const $ = id => document.getElementById(id);
+
+  // ---------- 質問（ノートに手書きされているポルトガル語）と読む人向けの小さな訳 ----------
+  const QS = {
+    nome:    { pt: 'Qual é o seu nome?', en: 'What is your name?', es: '¿Cómo te llamas?', ja: 'あなたの名前は？' },
+    signo:   { pt: 'Qual é o seu signo?', en: 'What is your star sign?', es: '¿Cuál es tu signo?', ja: 'あなたの星座は？' },
+    cor:     { pt: 'Qual a sua cor preferida?', en: 'Favorite color?', es: '¿Tu color favorito?', ja: '好きな色は？' },
+    musica:  { pt: 'Qual a sua música preferida?', en: 'Favorite song?', es: '¿Tu canción favorita?', ja: '好きな曲は？' },
+    ilha:    { pt: 'Quem você levaria para uma ilha deserta?', en: 'Who would you take to a desert island?', es: '¿A quién llevarías a una isla desierta?', ja: '無人島に誰を連れていく？' },
+    sonho:   { pt: 'Qual o seu maior sonho?', en: 'What is your biggest dream?', es: '¿Cuál es tu mayor sueño?', ja: 'あなたの一番の夢は？' },
+    amor:    { pt: 'Está apaixonado(a)? Por quem? (só as iniciais)', en: 'In love? With whom? (initials only)', es: '¿Estás enamorado(a)? ¿De quién? (solo iniciales)', ja: '好きな人いる？だれ？（イニシャルだけ）' },
+    materia: { pt: 'Qual a matéria que você mais gosta?', en: 'Favorite school subject?', es: '¿Tu materia favorita?', ja: '好きな教科は？' },
+    acha:    { pt: 'O que você acha de mim?', en: 'What do you think of me?', es: '¿Qué piensas de mí?', ja: 'わたしのことどう思う？' },
+  };
+  const QCOLOR = { nome: '#1f3fa8', signo: '#1f3fa8', cor: '#6b2fa0', musica: '#d0387a', ilha: '#1f3fa8', sonho: '#2a7a3a', amor: '#c0262d', materia: '#6b2fa0', acha: '#d0387a' };
+  // ノートの紙（1024×1536、罫線の位置は画像に合わせる）
+  const PAPERS = [
+    { src: 'c1.jpg', y0: 187, dy: 51.3, mx: 78 },
+    { src: 'c2.jpg', y0: 164, dy: 52, mx: 95 },
+  ];
+  const PENS = ['#1f3fa8', '#2a2430', '#c0262d', '#d0387a', '#2a7a3a', '#6b2fa0'];
+  const FONTS = ['"Caveat"', '"Indie Flower"', '"Patrick Hand"'];
+  const MAX_PEOPLE = 22;
+  const MAX_LEN = 40;
+
+  // ---------- 状態（リンクの # の中。圧縮して入れる） ----------
+  const b64u = {
+    enc: bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+    dec: str => { const s = atob(str.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); },
+  };
+  async function pipe(bytes, Stream) {
+    const st = new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function encodeState(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (window.CompressionStream) { try { return 'z' + b64u.enc(await pipe(raw, CompressionStream)); } catch (e) {} }
+    return 'j' + b64u.enc(raw);
+  }
+  async function decodeState(s) {
+    const kind = s[0], body = b64u.dec(s.slice(1));
+    const bytes = kind === 'z' ? await pipe(body, DecompressionStream) : body;
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  const hp = new URLSearchParams(location.hash.replace(/^#/, ''));
+  let st;
+  try {
+    if (hp.get('d')) st = await decodeState(hp.get('d'));
+    else st = { v: 1, r: Math.random().toString(36).slice(2, 8), o: (hp.get('o') || sq.get('o') || '').slice(0, 20), q: (hp.get('q') || sq.get('q') || 'nome,signo,cor,musica,ilha,sonho,amor,materia,acha').split(',').filter(k => QS[k]), p: [] };
+  } catch (e) {
+    document.querySelector('.wrap').innerHTML = `<div class="err">${T.broken}</div>`; return;
+  }
+  if (!st.q || !st.q.length) st.q = ['nome', 'signo', 'cor'];
+  if (!st.q.includes('nome')) st.q.unshift('nome');
+  st.p = (st.p || []).slice(0, MAX_PEOPLE);
+  const owner = st.o || '';
+
+  // 同じ人がもう一度開いたときは、前の自分の番号を直せるようにする
+  const MINE = 'memofly:caderno:' + st.r;
+  let mine = -1;
+  try { const m = parseInt(localStorage.getItem(MINE), 10); if (!isNaN(m) && st.p[m]) mine = m; } catch (e) {}
+  const full = mine < 0 && st.p.length >= MAX_PEOPLE;
+  const me = mine >= 0 ? JSON.parse(JSON.stringify(st.p[mine])) : { n: '', c: Math.floor(Math.random() * PENS.length), f: 0, a: {} };
+  const myNo = mine >= 0 ? mine + 1 : st.p.length + 1;
+
+  // ---------- 見出し ----------
+  $('title').textContent = T.title(owner);
+  $('lead').textContent = full ? T.full : (mine >= 0 ? T.leadEdit(myNo) : T.lead(myNo));
+  $('whoTitle').textContent = T.whoTitle;
+  $('who').innerHTML = st.p.length ? st.p.map((p, i) => `<b>${i + 1}-</b> ${esc(p.n || '?')}`).join('　') : T.nobody;
+  $('pass').textContent = T.pass;
+  $('back').textContent = T.back(owner);
+  $('save').textContent = T.save;
+  $('hint').textContent = T.hint;
+  $('copied').textContent = T.copied;
+  $('resultHint').textContent = T.done;
+  $('foot').innerHTML = `${T.foot} <a href="${APP_URL}" target="_blank" rel="noopener">${T.app}</a>`;
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  // ---------- 入力欄 ----------
+  const form = $('form');
+  if (full) { form.style.display = 'none'; $('pass').style.display = 'none'; }
+  else {
+    const pens = PENS.map((c, i) => `<button type="button" class="pen${i === me.c ? ' on' : ''}" data-pen="${i}" style="background:${c}" aria-label="pen ${i + 1}"></button>`).join('');
+    const fonts = FONTS.map((f, i) => `<button type="button" class="fbtn${i === me.f ? ' on' : ''}" data-font="${i}" style="font-family:${f.replace(/"/g, '&quot;')}">Abc</button>`).join('');
+    let html = `<div class="opt"><span class="lab">${T.pen}</span>${pens}</div><div class="opt"><span class="lab">${T.font}</span>${fonts}</div>`;
+    st.q.forEach((k, i) => {
+      const val = k === 'nome' ? me.n : (me.a[k] || '');
+      const sub = uiLang === 'pt' ? '' : `<small>${esc(QS[k][uiLang] || QS[k].en)}</small>`;
+      const lab = k === 'nome' ? `${esc(T.yourName)}<small>${esc(QS.nome.pt)}</small>` : `${esc(QS[k].pt)}${sub}`;
+      html += `<div class="q"><label for="q_${k}"><span class="num">${myNo}-</span>${lab}</label><input type="text" id="q_${k}" data-k="${k}" maxlength="${k === 'nome' ? 20 : MAX_LEN}" value="${esc(val)}" autocomplete="off"></div>`;
+    });
+    form.innerHTML = html;
+    form.addEventListener('input', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      const v = e.target.value.replace(/\s+/g, ' ');
+      if (k === 'nome') me.n = v; else me.a[k] = v;
+      const idx = st.q.indexOf(k); if (idx >= 0 && idx !== page) { page = idx; }
+      draw();
+    });
+    form.addEventListener('focusin', e => { const k = e.target.dataset && e.target.dataset.k; if (k) { page = st.q.indexOf(k); draw(); } });
+    form.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pen) { me.c = +b.dataset.pen; form.querySelectorAll('.pen').forEach(x => x.classList.toggle('on', x === b)); draw(); }
+      if (b.dataset.font) { me.f = +b.dataset.font; form.querySelectorAll('.fbtn').forEach(x => x.classList.toggle('on', x === b)); draw(); }
+    });
+  }
+
+  // ---------- 描く ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const imgs = await Promise.all(PAPERS.map(p => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = p.src; })));
+  let page = 0;
+  const people = () => { const list = st.p.slice(); if (!full) { const hasAny = me.n.trim() || Object.values(me.a).some(v => (v || '').trim()); if (mine >= 0) list[mine] = me; else if (hasAny) list.push(me); } return list; };
+
+  function wrap(text, font, maxW) {
+    ctx.font = font; const words = text.split(' '); const out = []; let cur = '';
+    for (const w of words) { const t = (cur + ' ' + w).trim(); if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; }
+    if (cur) out.push(cur); return out;
+  }
+  function drawPage(c, k, idx) {
+    const P = PAPERS[idx % PAPERS.length], im = imgs[idx % PAPERS.length];
+    const W = 1024, H = 1536; c.canvas.width = W; c.canvas.height = H;
+    if (im) c.drawImage(im, 0, 0, W, H); else { c.fillStyle = '#f7f0e0'; c.fillRect(0, 0, W, H); }
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    // 質問（持ち主の手書き）
+    const qFont = '700 56px "Caveat"';
+    const ql = wrap(QS[k].pt, qFont, W - P.mx - 90);
+    c.font = qFont; c.fillStyle = QCOLOR[k] || '#1f3fa8'; c.globalAlpha = 0.93;
+    ql.forEach((l, i) => c.fillText(l, P.mx + 30, P.y0 + P.dy * (i + 1) - 6));
+    c.globalAlpha = 1;
+    const first = ql.length + 1;
+    const list = people();
+    let line = first, n = 1;
+    while (P.y0 + P.dy * line < H - 15 && n <= MAX_PEOPLE) {
+      const y = P.y0 + P.dy * line - 6;
+      c.font = '500 46px "Caveat"'; c.fillStyle = QCOLOR[k] || '#1f3fa8'; c.globalAlpha = 0.9;
+      const label = `${n}-`; c.fillText(label, P.mx + 14, y); c.globalAlpha = 1;
+      const p = list[n - 1];
+      if (p) {
+        const v = (k === 'nome' ? p.n : (p.a && p.a[k])) || '';
+        if (v) {
+          const fam = FONTS[p.f] || FONTS[0];
+          const x = P.mx + 14 + c.measureText(label).width + 12, maxW = W - x - 30;
+          let size = fam.includes('Caveat') ? 48 : 40;
+          c.font = `${size}px ${fam}`;
+          while (c.measureText(v).width > maxW && size > 22) { size -= 2; c.font = `${size}px ${fam}`; }
+          c.fillStyle = PENS[p.c] || PENS[0];
+          c.fillText(v, x, y);
+        }
+      }
+      line++; n++;
+    }
+    // 右下の印
+    c.font = '700 22px "M PLUS Rounded 1c"'; const tag = 'MemoFly'; const tw = c.measureText(tag).width + 28, th = 40;
+    const x = W - 26 - tw, y2 = H - 30 - th;
+    c.fillStyle = 'rgba(255,255,255,0.82)'; c.beginPath(); c.roundRect(x, y2, tw, th, th / 2); c.fill();
+    c.fillStyle = '#8C7A80'; c.textBaseline = 'middle'; c.fillText(tag, x + 14, y2 + th / 2 + 1);
+  }
+  function draw() {
+    drawPage(ctx, st.q[page], page);
+    $('pg').textContent = T.page(page + 1, st.q.length);
+    $('prev').disabled = page === 0; $('next').disabled = page === st.q.length - 1;
+  }
+  $('prev').onclick = () => { if (page > 0) { page--; draw(); } };
+  $('next').onclick = () => { if (page < st.q.length - 1) { page++; draw(); } };
+  try { await Promise.all(['700 56px "Caveat"', '500 46px "Caveat"', '40px "Indie Flower"', '40px "Patrick Hand"', '700 22px "M PLUS Rounded 1c"'].map(f => document.fonts.load(f))); } catch (e) {}
+  draw();
+  document.fonts.addEventListener('loadingdone', draw);
+
+  // ---------- 回す・返す・保存 ----------
+  function hasAnswer() { return me.n.trim() || Object.values(me.a).some(v => (v || '').trim()); }
+  async function currentLink() {
+    const next = { v: 1, r: st.r, o: st.o, q: st.q, p: people().map(p => ({ n: (p.n || '').trim().slice(0, 20), c: p.c, f: p.f, a: Object.fromEntries(Object.entries(p.a || {}).filter(([k, v]) => QS[k] && (v || '').trim()).map(([k, v]) => [k, v.trim().slice(0, MAX_LEN)])) })) };
+    if (!full && mine < 0 && hasAnswer()) { mine = next.p.length - 1; try { localStorage.setItem(MINE, String(mine)); } catch (e) {} }
+    else if (mine >= 0) { try { localStorage.setItem(MINE, String(mine)); } catch (e) {} }
+    const d = await encodeState(next);
+    const url = location.origin + location.pathname + (uiLang !== nav && sq.get('ui') ? '?ui=' + uiLang : '') + '#d=' + d;
+    history.replaceState(null, '', url);
+    return url;
+  }
+  async function shareLink(msg) {
+    if (!full && !hasAnswer() && mine < 0) { alert(T.need); return; }
+    const url = await currentLink();
+    const text = `${msg}\n${url}`;
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); } catch (e) { prompt('', url); return; }
+    const n = $('copied'); n.style.display = 'block'; setTimeout(() => n.style.display = 'none', 4000);
+  }
+  $('pass').onclick = () => shareLink(T.msgPass(owner));
+  $('back').onclick = () => shareLink(T.msgBack(owner));
+  $('save').onclick = async () => {
+    $('save').disabled = true;
+    if (!full && (hasAnswer() || mine >= 0)) await currentLink();
+    const box = $('imgs'); box.innerHTML = '';
+    const files = [];
+    for (let i = 0; i < st.q.length; i++) {
+      const off = document.createElement('canvas'); const c = off.getContext('2d');
+      drawPage(c, st.q[i], i);
+      const blob = await new Promise(r => off.toBlob(r, 'image/jpeg', 0.9));
+      const name = `memofly-caderno-${i + 1}.jpg`;
+      files.push(new File([blob], name, { type: 'image/jpeg' }));
+      const im = document.createElement('img'); im.src = URL.createObjectURL(blob); im.alt = QS[st.q[i]].pt; box.appendChild(im);
+    }
+    $('result').style.display = 'block';
+    $('result').scrollIntoView({ behavior: 'smooth' });
+    if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title: 'MemoFly' }); } catch (e) {} }
+    $('save').disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
